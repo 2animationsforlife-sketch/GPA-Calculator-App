@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GradePath – GPA Calculator & Predictor</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>📊 GradePath</h1>
+            <p class="subtitle">GPA Calculator & Predictor</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <button class="nav-btn active" onclick="switchSection('home')">Home</button>
+        <button class="nav-btn" onclick="switchSection('add-class')">Add Class</button>
+        <button class="nav-btn" onclick="switchSection('classes')">View Classes</button>
+        <button class="nav-btn" onclick="switchSection('calculate')">Calculate GPA</button>
+        <button class="nav-btn" onclick="switchSection('predict')">Predict GPA</button>
+        <button class="nav-btn" onclick="switchSection('target')">Target Goal</button>
+        <button class="nav-btn" onclick="switchSection('suggestions')">Suggestions</button>
+        <button class="nav-btn" onclick="switchSection('what-if')">What-If</button>
+        <button class="nav-btn" onclick="switchSection('data')">Data</button>
+    </nav>
+
+    <main class="container">
+        <!-- Home Section -->
+        <section id="home-section" class="section active">
+            <div class="welcome-card">
+                <h2>Welcome to GradePath</h2>
+                <p>Your personal GPA calculator and predictor.</p>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <h3>📚 Manage Classes</h3>
+                        <p>Track all your classes and grades</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>📈 Calculate GPA</h3>
+                        <p>View your weighted and unweighted GPA</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>🔮 Predict Future</h3>
+                        <p>See what your GPA could be</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>💡 Get Suggestions</h3>
+                        <p>Receive recommendations for improvement</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Class Section -->
+        <section id="add-class-section" class="section">
+            <div class="card">
+                <h2>Add New Class</h2>
+                <form id="add-class-form" onsubmit="addClassFromForm(event)">
+                    <div class="form-group">
+                        <label for="class-name">Class Name *</label>
+                        <input type="text" id="class-name" placeholder="e.g., Mathematics" required>
+                        <span class="error-msg" id="name-error"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="class-grade">Grade (%) *</label>
+                            <input type="number" id="class-grade" min="0" max="100" placeholder="e.g., 92" required>
+                            <span class="error-msg" id="grade-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="class-credits">Credits *</label>
+                            <input type="number" id="class-credits" min="0.5" max="10" step="0.5" placeholder="e.g., 1" required>
+                            <span class="error-msg" id="credits-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="class-level">Course Level *</label>
+                        <select id="class-level" required>
+                            <option value="">-- Select Level --</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Honors">Honors</option>
+                            <option value="AP">AP / IB</option>
+                        </select>
+                        <span class="error-msg" id="level-error"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Class</button>
+                </form>
+                <div id="add-success-msg" class="success-msg"></div>
+            </div>
+        </section>
+
+        <!-- View Classes Section -->
+        <section id="classes-section" class="section">
+            <div class="card">
+                <h2>Your Classes</h2>
+                <div id="classes-container">
+                    <p class="placeholder-text">No classes added yet. <a href="#" onclick="switchSection('add-class')">Add a class</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculate GPA Section -->
+        <section id="calculate-section" class="section">
+            <div class="card">
+                <h2>Your Current GPA</h2>
+                <button class="btn btn-secondary" onclick="calculateAndDisplayGPA()">Calculate GPA</button>
+                
+                <div id="gpa-results" class="gpa-results hidden">
+                    <div class="gpa-card">
+                        <h3>Unweighted GPA (4.0 Scale)</h3>
+                        <p class="gpa-value" id="unweighted-gpa">--</p>
+                    </div>
+                    <div class="gpa-card weighted">
+                        <h3>Weighted GPA (5.0 Scale)</h3>
+                        <p class="gpa-value" id="weighted-gpa">--</p>
+                    </div>
+                </div>
+
+                <div id="gpa-error-msg" class="error-msg"></div>
+            </div>
+
+            <!-- GPA Trend Chart -->
+            <div class="card">
+                <h2>GPA Trend Over Time</h2>
+                <canvas id="gpa-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Predict GPA Section -->
+        <section id="predict-section" class="section">
+            <div class="card">
+                <h2>Predict Your Future GPA</h2>
+                <p class="section-info">Add predicted grades to see your future GPA without permanently saving them.</p>
+                
+                <form id="predict-form" onsubmit="addPredictedClass(event)">
+                    <div class="form-group">
+                        <label for="predict-name">Class Name *</label>
+                        <input type="text" id="predict-name" placeholder="e.g., Physics" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="predict-grade">Expected Grade (%) *</label>
+                            <input type="number" id="predict-grade" min="0" max="100" placeholder="e.g., 88" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="predict-credits">Credits *</label>
+                            <input type="number" id="predict-credits" min="0.5" max="10" step="0.5" placeholder="e.g., 1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predict-level">Course Level *</label>
+                        <select id="predict-level" required>
+                            <option value="">-- Select Level --</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Honors">Honors</option>
+                            <option value="AP">AP / IB</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Predicted Class</button>
+                </form>
+
+                <div id="predicted-classes-container" class="mt-20"></div>
+
+                <div id="predicted-gpa-results" class="gpa-results hidden mt-30">
+                    <div class="gpa-card">
+                        <h3>Predicted Unweighted GPA</h3>
+                        <p class="gpa-value" id="predicted-unweighted">--</p>
+                    </div>
+                    <div class="gpa-card weighted">
+                        <h3>Predicted Weighted GPA</h3>
+                        <p class="gpa-value" id="predicted-weighted">--</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary mt-20" onclick="clearPredictions()">Clear Predictions</button>
+            </div>
+        </section>
+
+        <!-- Target GPA Section -->
+        <section id="target-section" class="section">
+            <div class="card">
+                <h2>Target GPA Goal Calculator</h2>
+                <p class="section-info">Find out what grades you need to achieve your target GPA.</p>
+                
+                <form id="target-form" onsubmit="calculateTargetGPA(event)">
+                    <div class="form-group">
+                        <label for="target-gpa">Target GPA (4.0 Scale) *</label>
+                        <input type="number" id="target-gpa" min="0" max="4" step="0.1" placeholder="e.g., 3.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="future-credits">Total Credits for Future Classes *</label>
+                        <input type="number" id="future-credits" min="0.5" max="50" step="0.5" placeholder="e.g., 2" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Calculate Required Grade</button>
+                </form>
+
+                <div id="target-results" class="card mt-20 hidden">
+                    <h3>Results</h3>
+                    <p id="target-result-text"></p>
+                    <div class="result-box">
+                        <p>Required Average Grade: <span id="required-grade" class="highlight">--</span>%</p>
+                    </div>
+                </div>
+
+                <div id="target-error-msg" class="error-msg mt-20"></div>
+            </div>
+        </section>
+
+        <!-- Suggestions Section -->
+        <section id="suggestions-section" class="section">
+            <div class="card">
+                <h2>Performance Suggestions</h2>
+                <p class="section-info">Get personalized recommendations to improve your GPA.</p>
+                
+                <button class="btn btn-primary" onclick="generateSuggestions()">Generate Suggestions</button>
+
+                <div id="suggestions-container" class="mt-20"></div>
+                <div id="suggestions-error-msg" class="error-msg mt-20"></div>
+            </div>
+        </section>
+
+        <!-- What-If Simulator Section -->
+        <section id="what-if-section" class="section">
+            <div class="card">
+                <h2>What-If Simulator</h2>
+                <p class="section-info">Temporarily change a grade and see how it affects your GPA.</p>
+                
+                <form id="what-if-form" onsubmit="simulateWhatIf(event)">
+                    <div class="form-group">
+                        <label for="whatif-class">Select Class *</label>
+                        <select id="whatif-class" required>
+                            <option value="">-- Select a Class --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="whatif-grade">New Grade (%) *</label>
+                        <input type="number" id="whatif-grade" min="0" max="100" placeholder="e.g., 95" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Simulate</button>
+                </form>
+
+                <div id="whatif-results" class="mt-20 hidden">
+                    <h3>Simulation Results</h3>
+                    <div class="comparison-box">
+                        <div class="comparison-item">
+                            <h4>Current GPA</h4>
+                            <p class="gpa-value" id="whatif-current-gpa">--</p>
+                        </div>
+                        <div class="comparison-item">
+                            <h4>Simulated GPA</h4>
+                            <p class="gpa-value" id="whatif-simulated-gpa">--</p>
+                        </div>
+                        <div class="comparison-item">
+                            <h4>Difference</h4>
+                            <p class="gpa-value" id="whatif-difference">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="whatif-error-msg" class="error-msg mt-20"></div>
+            </div>
+        </section>
+
+        <!-- Data Management Section -->
+        <section id="data-section" class="section">
+            <div class="card">
+                <h2>Data Management</h2>
+                <p class="section-info">Save and load your class data locally.</p>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveDataToLocalStorage()">Save to LocalStorage</button>
+                    <button class="btn btn-success" onclick="downloadDataAsJSON()">Download as JSON</button>
+                    <button class="btn btn-secondary" onclick="triggerFileUpload()">Load from File</button>
+                    <input type="file" id="file-input" accept=".json" style="display: none;" onchange="loadDataFromJSON(event)">
+                </div>
+
+                <div id="data-status-msg" class="success-msg mt-20"></div>
+                <div id="data-error-msg" class="error-msg mt-20"></div>
+            </div>
+
+            <!-- Advanced Features -->
+            <div class="card">
+                <h2>Advanced Features</h2>
+                
+                <div id="scholarship-card" class="advanced-card">
+                    <h3>🎓 Scholarship Eligibility Checker</h3>
+                    <button class="btn btn-secondary" onclick="checkScholarshipEligibility()">Check Eligibility</button>
+                    <div id="scholarship-results" class="mt-15"></div>
+                </div>
+
+                <div id="honor-card" class="advanced-card">
+                    <h3>⭐ Honor Roll Predictor</h3>
+                    <button class="btn btn-secondary" onclick="checkHonorRoll()">Check Status</button>
+                    <div id="honor-results" class="mt-15"></div>
+                </div>
+
+                <div id="semester-card" class="advanced-card">
+                    <h3>📊 Semester Comparison Tool</h3>
+                    <div class="form-group">
+                        <label for="semester-select">Select Comparison Metric:</label>
+                        <select id="semester-select">
+                            <option value="avg">Average Grade</option>
+                            <option value="weighted">Weighted GPA</option>
+                            <option value="unweighted">Unweighted GPA</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="generateSemesterComparison()">Generate Report</button>
+                    <div id="semester-results" class="mt-15"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 GradePath - GPA Calculator & Predictor | Built for IB Computer Science IA</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
